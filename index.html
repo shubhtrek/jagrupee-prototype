@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jagrupee · Free treatment should stay free</title>
+  <meta name="description" content="Check hospital bills, know your Ayushman Bharat rights, and complain easily. Prototype.">
+  <meta name="theme-color" content="#FFFFFF">
+  <script>
+    /* pick the theme before the page draws: saved choice, else the phone's setting */
+    (function () {
+      var t = null;
+      try { t = JSON.parse(localStorage.getItem("jg_theme")); } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
