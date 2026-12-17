@@ -52,7 +52,9 @@
     pin: '<path d="M12 21c-4-4.5-7-8-7-11.5a7 7 0 0 1 14 0C19 13 16 16.5 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
     lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>'
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>'
   };
   const ic = (n, s, sw) => `<svg width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
   const LOGO = s => `<svg width="${s}" height="${s}" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="jgl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14B8A6"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs><circle cx="100" cy="100" r="96" fill="url(#jgl)"/><g transform="translate(0 -3)"><g fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M58 56 H142"/><path d="M58 84 H122"/><path d="M122 56 V116 Q122 150 92 150 Q68 150 62 128"/></g><circle cx="92" cy="117" r="8" fill="#fff"/></g></svg>`;
@@ -104,8 +106,11 @@
 
   function header(key) {
     const cur = TAB_OF[key];
-    return `<header class="hdr"><div class="wrap hdr-in">
+    return `<header class="hdr"><div class="hdr-in">
       <a class="brand" href="#/bill" aria-label="Jagrupee">${LOGO(30)}<span>Jag<b>rupee</b></span><em class="proto">${t("prototype")}</em></a>
+      <nav class="tabs" aria-label="${t("features")}"><div class="tabs-in">
+      ${TABS.map(([id, icon, lk]) => `<a href="#/${id}" class="tab ${cur === id ? "on" : ""}" ${cur === id ? 'aria-current="page"' : ""}><span class="ti">${ic(icon, 22)}</span><span class="tl">${t(lk)}</span></a>`).join("")}
+      </div></nav>
       <div class="hdr-tools">
         <div class="seg" role="group" aria-label="Language">
           <button data-act="lang" data-v="en" class="${S.lang === "en" ? "on" : ""}">EN</button>
@@ -114,10 +119,28 @@
         <button class="iconbtn" data-act="theme" aria-label="${S.theme === "dark" ? t("light_mode") : t("dark_mode")}" title="${S.theme === "dark" ? t("light_mode") : t("dark_mode")}">${ic(S.theme === "dark" ? "sun" : "moon", 20)}</button>
         <button class="iconbtn" data-act="listen" aria-label="${t("listen")}" title="${t("listen")}">${ic("speaker", 20)}</button>
       </div>
-    </div>
-    <nav class="tabs" aria-label="${t("features")}"><div class="tabs-in">
-      ${TABS.map(([id, icon, lk]) => `<a href="#/${id}" class="tab ${cur === id ? "on" : ""}" ${cur === id ? 'aria-current="page"' : ""}><span class="ti">${ic(icon, 22)}</span><span class="tl">${t(lk)}</span></a>`).join("")}
-    </div></nav></header>`;
+    </div></header>`;
+  }
+
+  /* laptop side panel: where this feature fits in the patient's journey, and how it works */
+  const JOURNEY = [["treat", "j_before"], ["meter", "j_during"], ["bill", "j_after"], ["complaint", "j_after"]];
+  const TAB_ICON = { bill: "camera", treat: "hospital", meter: "gauge", complaint: "file" };
+  function side(key) {
+    const cur = TAB_OF[key];
+    return `<aside class="side" aria-label="${t("how_h")}">
+      <section class="panel">
+        <h2 class="panel-h">${t("journey_h")}</h2>
+        <ol class="journey">${JOURNEY.map(([id, st]) => `<li class="${cur === id ? "on" : ""}"><a href="#/${id}">
+          <span class="j-ic">${ic(TAB_ICON[id], 18)}</span><span><small>${t(st)}</small><b>${t("nav_" + id)}</b></span></a></li>`).join("")}</ol>
+      </section>
+      <section class="panel">
+        <h2 class="panel-h">${t("how_h")}</h2>
+        <ol class="how">${t("how_" + cur).map(s => `<li>${s}</li>`).join("")}</ol>
+        <p class="why"><b>${t("why_h")}.</b> ${t("why_" + cur)}</p>
+      </section>
+      <a class="help" href="tel:14555">${ic("phone", 22)}<span><small>${t("help_h")}</small><b>14555</b><small>${t("help_p")}</small></span></a>
+      <p class="side-foot">${t("proto_foot")}</p>
+    </aside>`;
   }
 
   /* ---------------- views ---------------- */
@@ -138,9 +161,11 @@
     const photo = ph === "sample" ? receipt() : `<img class="photo" src="${ph}" alt="">`;
     return `<p class="eyebrow">${t("step", { a: 1, b: 2 })}</p><h1>${t("bill_h1")}</h1><p class="lead">${t("btn_bill_sub")}</p>
     ${ph ? `<div class="photo-card">${photo}<button class="linkbtn" data-act="clearphoto">${t("retake")}</button></div>`
-        : `<label class="drop">${ic("camera", 34)}<b>${t("upload_title")}</b><small>${t("upload_hint")}</small>
+        : `<label class="drop"><span class="drop-ic">${ic("camera", 28)}</span><b>${t("upload_title")}</b><small>${t("upload_hint")}</small>
              <input type="file" accept="image/*" capture="environment" data-in="photo" hidden></label>
-           <button class="btn secondary full" data-act="sample">${t("use_sample")}</button>`}
+           <div class="or"><span>${t("or")}</span></div>
+           <button class="sample" data-act="sample"><span class="sample-ic">${ic("receipt", 22)}</span>
+             <span class="sample-t"><b>${t("use_sample")}</b><small>${t("sample_who")}</small></span>${ic("chev", 20)}</button>`}
     <h2 class="q">${t("q_age")}</h2>${chips("age", [["u60", t("age_u60")], ["60", t("age_60")], ["70", t("age_70")]], S.age)}
     <h2 class="q">${t("q_card")}</h2>${chips("card", [["yes", t("yes")], ["no", t("no")], ["dk", t("dk")]], S.card)}
     <button class="btn primary full mt" data-act="checkbill" ${ready ? "" : "disabled"}>${t("check_bill")}</button>
@@ -164,10 +189,15 @@
     items.forEach(i => { cnt[i.status]++; });
     const eligKey = S.age === "70" ? "elig70" : S.card === "yes" ? "eligcard" : null;
     S.speak = inr(extra) + " " + t("res_big_sub") + ". " + (eligKey ? t(eligKey) : "");
+    const fairPct = Math.round((total - extra) / total * 1000) / 10;
     return `<p class="eyebrow">${t("step", { a: 2, b: 2 })}</p>
     <div class="summary">
+      <p class="res-label">${t("res_label")}</p>
       <div class="big">${inr(extra)}</div><p class="big-sub">${t("res_big_sub")}</p>
       <p class="muted small" style="margin-top:.25rem">${t("res_meta", { x: inr(total), n: items.length })}</p>
+      <div class="split" role="img" aria-label="${t("fair_lbl")} ${inr(total - extra)}, ${t("extra_lbl")} ${inr(extra)}">
+        <i class="s-fair" style="width:${fairPct}%"></i><i class="s-extra" style="width:${100 - fairPct}%"></i></div>
+      <div class="legend"><span><i class="s-fair"></i>${t("fair_lbl")} <b>${inr(total - extra)}</b></span><span><i class="s-extra"></i>${t("extra_lbl")} <b>${inr(extra)}</b></span></div>
       <div class="counts">${cnt.no ? `<span class="pill no">${ic("x", 14, 2.5)} ${cnt.no} ${t("st_no")}</span>` : ""}
         ${cnt.high ? `<span class="pill high">${ic("alert", 14, 2.5)} ${cnt.high} ${t("st_high")}</span>` : ""}
         ${cnt.ok ? `<span class="pill ok">${ic("check", 14, 2.5)} ${cnt.ok} ${t("st_ok")}</span>` : ""}</div>
@@ -179,10 +209,11 @@
       <div class="item-side"><span class="amt">${inr(i.charged)}</span>${pill(i.status)}</div></div>`).join("")}</div>
     <p class="note">${ic("info", 16)} ${t("rates_note")}</p>
     ${S.billPhoto && S.billPhoto !== "sample" ? `<p class="note">${ic("info", 16)} ${t("proto_note")}</p>` : ""}
-    <div class="actions">
-      <a class="btn primary" href="#/complaint">${ic("file", 20)} ${t("make_complaint")}</a>
-      <button class="btn secondary" data-act="sharebill" data-x="${inr(extra)}">${ic("share", 20)} ${t("share_family")}</button>
-      <button class="linkbtn" data-act="newbill">${t("check_another")}</button>
+    <h2 class="q">${t("next_h")}</h2>
+    <div class="next">
+      <a class="nx main" href="#/complaint"><span class="nx-ic">${ic("file", 22)}</span><span class="nx-t"><b>${t("make_complaint")}</b><small>${t("next_c")}</small></span>${ic("chev", 20)}</a>
+      <button class="nx" data-act="sharebill" data-x="${inr(extra)}"><span class="nx-ic">${ic("share", 22)}</span><span class="nx-t"><b>${t("share_family")}</b><small>${t("next_s")}</small></span>${ic("chev", 20)}</button>
+      <button class="nx" data-act="newbill"><span class="nx-ic">${ic("camera", 22)}</span><span class="nx-t"><b>${t("check_another")}</b><small>${t("next_a")}</small></span>${ic("chev", 20)}</button>
     </div>`;
   };
 
@@ -309,7 +340,7 @@
     document.documentElement.lang = S.lang === "mr" ? "mr" : "en";
     document.documentElement.setAttribute("data-theme", S.theme);
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", S.theme === "dark" ? "#0C111D" : "#FFFFFF");
-    app.innerHTML = header(key) + `<main class="wrap" id="main">${V[key]()}</main>` +
+    app.innerHTML = header(key) + `<main class="page" id="main"><div class="col">${V[key]()}</div>${side(key)}</main>` +
       (S.sheet && key === "meter" ? sheetView() : "") + (S.rights ? rightsView() : "");
     document.body.classList.toggle("noscroll", !!(S.rights || (S.sheet && key === "meter")));
     if (lastRoute !== r) { window.scrollTo(0, 0); lastRoute = r; if ("speechSynthesis" in window) speechSynthesis.cancel(); }

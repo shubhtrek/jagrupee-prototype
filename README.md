@@ -4,7 +4,7 @@
 
 Jagrupee helps families stop hospitals from charging patients for free Ayushman Bharat (PM-JAY) treatment, and checks any hospital bill against government rates.
 
-> This is a design prototype for our PPT. It uses **sample data** and has **no backend or AI yet**. The real app will be built fresh during the hackathon.
+> This is a design prototype for our PPT. It uses **sample data** and has **no backend yet**. The real app will be built fresh during the hackathon.
 
 ## The 4 features
 

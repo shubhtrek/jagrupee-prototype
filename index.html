@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jagrupee · Free treatment should stay free</title>
+  <title>Jagrupee Â· Free treatment should stay free</title>
   <meta name="description" content="Check hospital bills, know your Ayushman Bharat rights, and complain easily. Prototype.">
   <meta name="theme-color" content="#FFFFFF">
   <script>
@@ -16,12 +16,15 @@
     })();
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <!-- General Sans (free, Indian Type Foundry via Fontshare); the page falls back to system fonts if it can't load -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div id="app"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
